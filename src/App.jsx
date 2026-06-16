@@ -22,13 +22,20 @@ const getRandomValue = (min, max) => {
   return Math.floor(Math.random() * (max - min)) + min
 }
 
+const WARRIOR_HEALTH = 100
+const DRAGON_HEALTH = 100
+const NUM_OF_SPECIAL_ATTACK = 3
+
 const swordSlash = new Audio('./assets/sounds/sword_slash.mp3')
 const dragonBreath = new Audio('./assets/sounds/dragon_breath.mp3')
 const specialAttackEffect = new Audio('./assets/sounds/special_attack.mp3')
+
 function App() {
-  const [warriorHealth, setWarriorHealth] = useState(100)
-  const [dragonHealth, setDragonHealth] = useState(100)
-  const [numOfSpecialAttack, setNumOfSpecialAttack] = useState(3)
+  const [warriorHealth, setWarriorHealth] = useState(WARRIOR_HEALTH)
+  const [dragonHealth, setDragonHealth] = useState(DRAGON_HEALTH)
+  const [numOfSpecialAttack, setNumOfSpecialAttack] = useState(
+    NUM_OF_SPECIAL_ATTACK,
+  )
   const [battleLogMessages, setBattleLogMessages] = useState([])
   const [winner, setWinner] = useState(null)
 
@@ -113,8 +120,9 @@ function App() {
   }
 
   const startFight = () => {
-    setWarriorHealth(100)
-    setDragonHealth(100)
+    setWarriorHealth(WARRIOR_HEALTH)
+    setDragonHealth(DRAGON_HEALTH)
+    setNumOfSpecialAttack(NUM_OF_SPECIAL_ATTACK)
     setWinner(null)
     setBattleLogMessages([])
   }
