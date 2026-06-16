@@ -25,10 +25,12 @@ const getRandomValue = (min, max) => {
 const WARRIOR_HEALTH = 100
 const DRAGON_HEALTH = 100
 const NUM_OF_SPECIAL_ATTACK = 3
+const NUM_OF_HEAL = 3
 
 const swordSlash = new Audio('./assets/sounds/sword_slash.mp3')
 const dragonBreath = new Audio('./assets/sounds/dragon_breath.mp3')
 const specialAttackEffect = new Audio('./assets/sounds/special_attack.mp3')
+const healEffect = new Audio('./assets/sounds/heal_effect.mp3')
 
 function App() {
   const [warriorHealth, setWarriorHealth] = useState(WARRIOR_HEALTH)
@@ -36,6 +38,7 @@ function App() {
   const [numOfSpecialAttack, setNumOfSpecialAttack] = useState(
     NUM_OF_SPECIAL_ATTACK,
   )
+  const [numOfHeal, setNumOfHeal] = useState(NUM_OF_HEAL)
   const [battleLogMessages, setBattleLogMessages] = useState([])
   const [winner, setWinner] = useState(null)
 
@@ -119,10 +122,24 @@ function App() {
     attackWarrior(blm, nextDragonHealth)
   }
 
+  const heal = () => {
+    setNumOfHeal((prevNumOfHeal) => prevNumOfHeal - 1)
+    const healValue = getRandomValue(10, 25)
+    if (warriorHealth + healValue > 100) {
+      setWarriorHealth(100)
+    } else {
+      setWarriorHealth((prevWarriorHealth) => prevWarriorHealth + healValue)
+    }
+    healEffect.play()
+    addBattleLog('warrior', 'heal', healValue)
+    this.attackWarrior()
+  }
+
   const startFight = () => {
     setWarriorHealth(WARRIOR_HEALTH)
     setDragonHealth(DRAGON_HEALTH)
     setNumOfSpecialAttack(NUM_OF_SPECIAL_ATTACK)
+    setNumOfHeal(NUM_OF_HEAL)
     setWinner(null)
     setBattleLogMessages([])
   }
@@ -170,6 +187,14 @@ function App() {
               <img src="./assets/img/special_attack.svg" alt="special_attack" />
               <span className="num-of-attempt">{numOfSpecialAttack}</span>
             </button>
+            <button
+              className="control-icon"
+              onClick={heal}
+              disabled={numOfHeal === 0}
+            >
+              <img src="./assets/img/heal_icon.png" alt="heal" />
+              <span className="num-of-attempt">{numOfHeal}</span>
+            </button>
           </div>
         </div>
         <div className="row mt-5">
@@ -188,9 +213,25 @@ function App() {
                     </span>
                     {logMessage.actionType === 'attack' && (
                       <span>
-                        attack and deals
+                        attack and deals&nbsp;
                         <span className="log-damage">
                           {logMessage.actionValue} of damage
+                        </span>
+                      </span>
+                    )}
+                    {logMessage.actionType === 'special-attack' && (
+                      <span>
+                        use special attack and deals&nbsp;
+                        <span className="log--damage">
+                          {logMessage.actionValue} of damage
+                        </span>
+                      </span>
+                    )}
+                    {logMessage.actionType === 'heal' && (
+                      <span>
+                        heals himself for&nbsp;
+                        <span className="log--heal">
+                          {logMessage.actionValue} hp
                         </span>
                       </span>
                     )}
