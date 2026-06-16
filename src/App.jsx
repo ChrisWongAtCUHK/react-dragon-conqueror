@@ -1,9 +1,24 @@
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import './App.css'
 
 function App() {
   const [warriorHealth] = useState(100)
-  const warriorHealthBar = useRef({ width: '100%' })
+  const warriorHealthBar = (health = warriorHealth) => {
+    if (health < 0) {
+      return { width: '0%' }
+    } else {
+      if (health <= 50) {
+        return {
+          width: `${health}%`,
+          background: 'red',
+        }
+      } else {
+        return {
+          width: `${health}%`,
+        }
+      }
+    }
+  }
 
   return (
     <div className="wrapper">
@@ -14,7 +29,7 @@ function App() {
         <div className="row">
           <div className="col">
             <div className="health">
-              <div className="health-bar" style={warriorHealthBar}>
+              <div className="health-bar" style={warriorHealthBar()}>
                 <span className="hp-percent">{warriorHealth} %</span>
               </div>
             </div>
