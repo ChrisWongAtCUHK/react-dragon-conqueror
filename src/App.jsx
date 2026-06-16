@@ -22,6 +22,8 @@ const getRandomValue = (min, max) => {
   return Math.floor(Math.random() * (max - min)) + min
 }
 
+const swordSlash = new Audio('./assets/sounds/sword_slash.mp3')
+
 function App() {
   const [warriorHealth] = useState(100)
   const [dragonHealth, setDragonHealth] = useState(100)
@@ -42,6 +44,8 @@ function App() {
     } else {
       setDragonHealth((health) => health - attackDamage)
     }
+
+    swordSlash.play()
   }
 
   return (
