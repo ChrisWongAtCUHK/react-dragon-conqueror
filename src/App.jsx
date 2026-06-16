@@ -27,6 +27,7 @@ const swordSlash = new Audio('./assets/sounds/sword_slash.mp3')
 function App() {
   const [warriorHealth] = useState(100)
   const [dragonHealth, setDragonHealth] = useState(100)
+  const [battleLogMessages, setBattleLogMessages] = useState([])
 
   const warriorHealthBar = (health = warriorHealth) => {
     return healthBar(health)
@@ -34,6 +35,17 @@ function App() {
 
   const dragonHealthBar = (health = dragonHealth) => {
     return healthBar(health)
+  }
+
+  const addBattleLog = (who, what, value) => {
+    const tempBattleLogMessages = [...battleLogMessages]
+    tempBattleLogMessages.unshift({
+      attacker: who,
+      actionType: what,
+      actionValue: value,
+    })
+
+    setBattleLogMessages(tempBattleLogMessages)
   }
 
   const attackDragon = () => {
@@ -46,6 +58,7 @@ function App() {
     }
 
     swordSlash.play()
+    addBattleLog('warrior', 'attack', attackDamage)
   }
 
   return (
@@ -83,6 +96,34 @@ function App() {
             <button className="control-icon attack" onClick={attackDragon}>
               <img src="./assets/img/attack_icon.svg" alt="attack" />
             </button>
+          </div>
+        </div>
+        <div className="row mt-5">
+          <div className="container">
+            <h4 className="text-center">Battle Logs</h4>
+            <ul className="col-md-5 logs">
+              {battleLogMessages.map((logMessage, index) => {
+                return (
+                  <li key={index} className="text-center">
+                    <span className={logMessage.attacker}>
+                      <img
+                        src={`./assets/gifs/${logMessage.attacker}1.gif`}
+                        alt={logMessage.attacker}
+                        className="img-icon"
+                      />
+                    </span>
+                    {logMessage.actionType === 'attack' && (
+                      <span>
+                        attack and deals
+                        <span className="log-damage">
+                          {logMessage.actionValue} of damage
+                        </span>
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         </div>
       </div>
