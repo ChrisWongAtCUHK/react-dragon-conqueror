@@ -1,7 +1,13 @@
 import './App.css'
 
 function App() {
-  return <></>
+  return (
+    <div className="wrapper">
+      <header>
+        <h1>Dragon Conqueror</h1>
+      </header>
+    </div>
+  )
 }
 
 export default App
