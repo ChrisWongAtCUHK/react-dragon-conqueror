@@ -24,10 +24,11 @@ const getRandomValue = (min, max) => {
 
 const swordSlash = new Audio('./assets/sounds/sword_slash.mp3')
 const dragonBreath = new Audio('./assets/sounds/dragon_breath.mp3')
-
+const specialAttackEffect = new Audio('./assets/sounds/special_attack.mp3')
 function App() {
   const [warriorHealth, setWarriorHealth] = useState(100)
   const [dragonHealth, setDragonHealth] = useState(100)
+  const [numOfSpecialAttack, setNumOfSpecialAttack] = useState(3)
   const [battleLogMessages, setBattleLogMessages] = useState([])
   const [winner, setWinner] = useState(null)
 
@@ -93,6 +94,24 @@ function App() {
     attackWarrior(blm, nextDragonHealth)
   }
 
+  const specialAttack = () => {
+    setNumOfSpecialAttack(
+      (prevNumOfSpecialAttack) => prevNumOfSpecialAttack - 1,
+    )
+    const attackDamage = getRandomValue(10, 25)
+    const nextDragonHealth = dragonHealth - attackDamage
+    if (nextDragonHealth < 0) {
+      setDragonHealth(0)
+    } else {
+      specialAttackEffect.play()
+      setDragonHealth(nextDragonHealth)
+    }
+
+    const blm = addBattleLog('warrior', 'special-attack', attackDamage)
+
+    attackWarrior(blm, nextDragonHealth)
+  }
+
   const startFight = () => {
     setWarriorHealth(100)
     setDragonHealth(100)
@@ -134,6 +153,14 @@ function App() {
           <div className="col controls">
             <button className="control-icon attack" onClick={attackDragon}>
               <img src="./assets/img/attack_icon.svg" alt="attack" />
+            </button>
+            <button
+              className="control-icon"
+              onClick={specialAttack}
+              disabled={numOfSpecialAttack === 0}
+            >
+              <img src="./assets/img/special_attack.svg" alt="special_attack" />
+              <span className="num-of-attempt">{numOfSpecialAttack}</span>
             </button>
           </div>
         </div>
