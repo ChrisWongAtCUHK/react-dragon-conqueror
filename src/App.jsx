@@ -29,6 +29,7 @@ function App() {
   const [warriorHealth, setWarriorHealth] = useState(100)
   const [dragonHealth, setDragonHealth] = useState(100)
   const [battleLogMessages, setBattleLogMessages] = useState([])
+  const [winner, setWinner] = useState(null)
 
   const warriorHealthBar = (health = warriorHealth) => {
     return healthBar(health)
@@ -51,12 +52,13 @@ function App() {
     return tempBlm
   }
 
-  const attackWarrior = (blm) => {
+  const attackWarrior = (blm, nextDragonHealth) => {
     const attackDamage = getRandomValue(8, 20)
-    if (warriorHealth - attackDamage < 0) {
+    const nextWarriorHealth = warriorHealth - attackDamage
+    if (nextWarriorHealth < 0) {
       setWarriorHealth(0)
     } else {
-      setWarriorHealth((prevHealth) => prevHealth - attackDamage)
+      setWarriorHealth(nextWarriorHealth)
     }
     setTimeout(() => {
       dragonBreath.play()
@@ -66,21 +68,36 @@ function App() {
     }, 0)
 
     addBattleLog('dragon', 'attack', attackDamage, blm)
+
+    if (nextDragonHealth <= 0 && nextWarriorHealth <= 0) {
+      setWinner('draw')
+    } else if (nextDragonHealth <= 0 && nextWarriorHealth > 0) {
+      setWinner('warrior')
+    } else if (nextDragonHealth > 0 && nextWarriorHealth <= 0) {
+      setWinner('dragon')
+    }
   }
 
   const attackDragon = () => {
     const attackDamage = getRandomValue(6, 15)
-    // check if dragon health is greater than zero first
-    if (dragonHealth - attackDamage < 0) {
+    const nextDragonHealth = dragonHealth - attackDamage
+    if (nextDragonHealth < 0) {
       setDragonHealth(0)
     } else {
-      setDragonHealth((health) => health - attackDamage)
+      setDragonHealth(nextDragonHealth)
     }
 
     swordSlash.play()
     const blm = addBattleLog('warrior', 'attack', attackDamage)
 
-    attackWarrior(blm)
+    attackWarrior(blm, nextDragonHealth)
+  }
+
+  const startFight = () => {
+    setWarriorHealth(100)
+    setDragonHealth(100)
+    setWinner(null)
+    setBattleLogMessages([])
   }
 
   return (
@@ -149,6 +166,26 @@ function App() {
           </div>
         </div>
       </div>
+
+      {winner !== null && (
+        <div className="overlap" v-if="winner">
+          <div className="winner">
+            <div className="text-center">
+              <h3>Game Over!</h3>
+              <h4>
+                {winner === 'dragon'
+                  ? `You Lose!`
+                  : winner === 'warrior'
+                    ? `You Win!`
+                    : `It's a Draw!`}
+              </h4>
+              <button onClick={startFight} className="btn start-btn mt-4">
+                Battle Again
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
