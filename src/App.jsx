@@ -132,7 +132,10 @@ function App() {
     }
     healEffect.play()
     addBattleLog('warrior', 'heal', healValue)
-    this.attackWarrior()
+  }
+
+  const surrender = () => {
+    setWinner('dragon')
   }
 
   const startFight = () => {
@@ -194,6 +197,9 @@ function App() {
             >
               <img src="./assets/img/heal_icon.png" alt="heal" />
               <span className="num-of-attempt">{numOfHeal}</span>
+            </button>
+            <button className="control-icon" onClick={surrender}>
+              <img src="./assets/img/surrender_icon.png" alt="give-up" />
             </button>
           </div>
         </div>
