@@ -23,9 +23,10 @@ const getRandomValue = (min, max) => {
 }
 
 const swordSlash = new Audio('./assets/sounds/sword_slash.mp3')
+const dragonBreath = new Audio('./assets/sounds/dragon_breath.mp3')
 
 function App() {
-  const [warriorHealth] = useState(100)
+  const [warriorHealth, setWarriorHealth] = useState(100)
   const [dragonHealth, setDragonHealth] = useState(100)
   const [battleLogMessages, setBattleLogMessages] = useState([])
 
@@ -37,15 +38,34 @@ function App() {
     return healthBar(health)
   }
 
-  const addBattleLog = (who, what, value) => {
-    const tempBattleLogMessages = [...battleLogMessages]
-    tempBattleLogMessages.unshift({
+  const addBattleLog = (who, what, value, blm = battleLogMessages) => {
+    const tempBlm = [...blm]
+    tempBlm.unshift({
       attacker: who,
       actionType: what,
       actionValue: value,
     })
 
-    setBattleLogMessages(tempBattleLogMessages)
+    setBattleLogMessages(tempBlm)
+
+    return tempBlm
+  }
+
+  const attackWarrior = (blm) => {
+    const attackDamage = getRandomValue(8, 20)
+    if (warriorHealth - attackDamage < 0) {
+      setWarriorHealth(0)
+    } else {
+      setWarriorHealth((prevHealth) => prevHealth - attackDamage)
+    }
+    setTimeout(() => {
+      dragonBreath.play()
+      setTimeout(() => {
+        dragonBreath.pause()
+      }, 2000)
+    }, 0)
+
+    addBattleLog('dragon', 'attack', attackDamage, blm)
   }
 
   const attackDragon = () => {
@@ -58,7 +78,9 @@ function App() {
     }
 
     swordSlash.play()
-    addBattleLog('warrior', 'attack', attackDamage)
+    const blm = addBattleLog('warrior', 'attack', attackDamage)
+
+    attackWarrior(blm)
   }
 
   return (
