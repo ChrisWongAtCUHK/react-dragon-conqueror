@@ -18,9 +18,13 @@ const healthBar = (health) => {
   }
 }
 
+const getRandomValue = (min, max) => {
+  return Math.floor(Math.random() * (max - min)) + min
+}
+
 function App() {
   const [warriorHealth] = useState(100)
-  const [dragonHealth] = useState(100)
+  const [dragonHealth, setDragonHealth] = useState(100)
 
   const warriorHealthBar = (health = warriorHealth) => {
     return healthBar(health)
@@ -28,6 +32,16 @@ function App() {
 
   const dragonHealthBar = (health = dragonHealth) => {
     return healthBar(health)
+  }
+
+  const attackDragon = () => {
+    const attackDamage = getRandomValue(6, 15)
+    // check if dragon health is greater than zero first
+    if (dragonHealth - attackDamage < 0) {
+      setDragonHealth(0)
+    } else {
+      setDragonHealth((health) => health - attackDamage)
+    }
   }
 
   return (
@@ -58,6 +72,13 @@ function App() {
             <div className="img-container">
               <img src="./assets/gifs/dragon1.gif" alt="dragon" />
             </div>
+          </div>
+        </div>
+        <div className="row">
+          <div className="col controls">
+            <button className="control-icon attack" onClick={attackDragon}>
+              <img src="./assets/img/attack_icon.svg" alt="attack" />
+            </button>
           </div>
         </div>
       </div>
